@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Industrial Engineering Timeline - Interactive History</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 50%, #000000 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #ffffff;
+        }
+
+        .header {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            color: #ffffff;
+            font-size: 3rem;
+            font-weight: 300;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header h1 i {
+            color: #6366f1;
+            margin-right: 1rem;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+
+        /* Team Credits Section */
+        .team-credits {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 2rem;
+            margin: 2rem auto 0;
+            max-width: 500px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .team-credits h3 {
+            color: #ffffff;
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+        }
+
+        .team-members {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .team-member {
+            background: rgba(99, 102, 241, 0.1);
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            color: white;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .team-member:hover {
+            transform: translateY(-3px);
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.5);
+        }
+
+        .member-name {
+            font-weight: 500;
+            font-size: 1.1rem;
+            color: #ffffff;
+        }
+
+        .member-id {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 0.3rem;
+        }
+
+        .timeline-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 1rem;
+            position: relative;
+        }
+
+        .timeline {
+            position: relative;
+        }
+
+        /* The central line */
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, #6366f1, #8b5cf6, #ec4899, #f59e0b, #10b981);
+            border-radius: 1px;
+        }
+        
+        /* Clearfix for the timeline container */
+        .timeline::after {
+            content: "";
+            display: table;
+            clear: both;
+        }
+
+        /* --- CORRECTED TIMELINE ITEM LAYOUT --- */
+        .timeline-item {
+            position: relative;
+            margin: 4rem 0;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+            width: 50%; /* Each item takes up half the width */
+            padding: 0 2rem; /* Spacing from the center line */
+        }
+        
+        .timeline-item.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline-item:nth-child(odd) {
+            float: left;
+            clear: right;
+            text-align: right;
+        }
+        
+        .timeline-item:nth-child(even) {
+            float: right;
+            clear: left;
+            text-align: left;
+        }
+
+        .timeline-content {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Hover overlay positioning */
+        .hover-overlay {
+            position: absolute;
+            top: 0;
+            width: calc(100% - 4rem);
+            height: 100%;
+            background: transparent;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            color: white;
+            padding: 2rem;
+            border-radius: 20px;
+            border: none;
+            transform: translateY(20px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 10;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+        
+        .timeline-item:nth-child(odd) .hover-overlay {
+            left: calc(100% + 4rem);
+            text-align: left; /* Ensure text is aligned left */
+        }
+        
+        .timeline-item:nth-child(even) .hover-overlay {
+            right: calc(100% + 4rem);
+            text-align: left; /* Ensure text is aligned left */
+        }
+
+        .timeline-content:hover .hover-overlay {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .hover-content h4 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #818cf8;
+            font-weight: 500;
+        }
+
+        .hover-quote {
+            font-style: italic;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+            border-left: 3px solid #818cf8;
+            padding-left: 1rem;
+        }
+
+        .hover-facts {
+            font-size: 0.85rem;
+        }
+
+        .hover-facts li {
+            margin-bottom: 0.8rem;
+            list-style-type: none;
+            position: relative;
+            padding-left: 1.5rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .hover-facts li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #a78bfa;
+            font-weight: bold;
+        }
+        
+        /* --- CORRECTED DOT POSITIONING --- */
+        .timeline-dot {
+            position: absolute;
+            top: 20px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-item:nth-child(odd) .timeline-dot {
+            right: -8px; /* Position on the right edge of the left item */
+        }
+        
+        .timeline-item:nth-child(even) .timeline-dot {
+            left: -8px; /* Position on the left edge of the right item */
+        }
+        
+        .timeline-item:hover .timeline-dot {
+            transform: scale(1.4);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.6);
+        }
+
+        .era-early { border-color: #6366f1; }
+        .era-scientific { border-color: #8b5cf6; }
+        .era-mass { border-color: #ec4899; }
+        .era-quality { border-color: #f59e0b; }
+        .era-modern { border-color: #10b981; }
+
+        .person-name {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+        }
+
+        .person-years {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            font-weight: 300;
+        }
+
+        .person-title {
+            color: #6366f1;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .contribution-preview {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.7;
+            font-size: 0.95rem;
+            font-weight: 300;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .timeline::before { left: 20px; }
+            .timeline-item, .timeline-item:nth-child(even), .timeline-item:nth-child(odd) {
+                width: 100%;
+                float: none;
+                padding: 0 0 0 40px;
+                margin: 2rem 0;
+                text-align: left;
+            }
+            .timeline-dot, .timeline-item:nth-child(odd) .timeline-dot, .timeline-item:nth-child(even) .timeline-dot {
+                left: 12px;
+            }
+            .hover-overlay, .timeline-item:nth-child(odd) .hover-overlay, .timeline-item:nth-child(even) .hover-overlay {
+                display: none; /* Hiding hover card on mobile for simplicity */
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1><i class="fas fa-cogs"></i> Industrial Engineering Timeline</h1>
+        <p>Explore the revolutionary minds that shaped modern industrial engineering</p>
+        
+        <div class="team-credits">
+            <h3><i class="fas fa-users"></i> Project Team</h3>
+            <div class="team-members">
+                <div class="team-member">
+                    <div class="member-name">Budhadev V</div>
+                    <div class="member-id">B220791PE</div>
+                </div>
+                <div class="team-member">
+                    <div class="member-name">Anand S Thayyil</div>
+                    <div class="member-id">B220694PE</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="timeline-container">
+        <div class="timeline" id="timeline">
+            <!-- Timeline items will be dynamically generated by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+    const contributors = [
+        { name: "Adam Smith", years: "1776", era: "early", title: "Father of Modern Economics", contribution: "Introduced the revolutionary concept of **division of labor** in 'The Wealth of Nations,' arguing that specializing tasks dramatically increases production efficiency and lays the foundation for industrial economies.", quote: "It is not from the benevolence of the butcher, the brewer, or the baker that we expect our dinner, but from their regard to their own interest.", hoverFacts: ["Was an absent-minded professor.", "Never married and lived with his mother.", "Took 17 years to write 'The Wealth of Nations'."] },
+        { name: "Eli Whitney", years: "1798", era: "early", title: "Interchangeable Parts Pioneer", contribution: "Pioneered the use of **interchangeable parts** in manufacturing muskets, a system where identical components could be mass-produced and easily assembled, revolutionizing the entire manufacturing process.", quote: "I have not only developed a new machine, but a new system of working.", hoverFacts: ["More famous for the cotton gin.", "Got the idea for the gin from a cat.", "Lost most profits in patent battles."] },
+        { name: "Charles Babbage", years: "1832", era: "early", title: "Computing Visionary", contribution: "Conceived the first automatic digital computer (the Analytical Engine) and discussed the **division of mental labor**, applying principles of specialization to intellectual and administrative work.", quote: "The errors which arise from the absence of facts are far more numerous and more durable than those which result from unsound reasoning on the basis of facts.", hoverFacts: ["Considered 'Father of the Computer'.", "Was a skilled cryptographer.", "Disliked street music intensely."] },
+        { name: "Frederick W. Taylor", years: "Late 1800s", era: "scientific", title: "Father of Scientific Management", contribution: "Developed **scientific management** principles, using rigorous time-and-motion studies to find the 'one best way' for a task, standardizing work and introducing performance-based incentives.", quote: "In the past the man has been first; in the future the system must be first.", hoverFacts: ["Was a champion tennis player.", "Invented high-speed steel.", "His time studies were accurate to 1/100th of a minute."] },
+        { name: "Frank & Lillian Gilbreth", years: "Early 1900s", era: "scientific", title: "Motion Study Experts", contribution: "Developed **motion studies** to eliminate wasted movements by categorizing them into elements called 'Therbligs,' focusing on both efficiency and reducing worker fatigue.", quote: "We have to bring the right person to the right job and the right job to the right person.", hoverFacts: ["Lillian was the 'First Lady of Engineering'.", "Their family inspired 'Cheaper by the Dozen'.", "Used film for 'micromotion studies'."] },
+        { name: "Henry Gantt", years: "1910", era: "scientific", title: "Project Scheduling Innovator", contribution: "Created the **Gantt Chart**, a visual bar chart for project management that illustrates a project's schedule, dependencies, and progress against a timeline.", quote: "The essential difference between the best system of today and that of the past is the manner in which the task idea is used.", hoverFacts: ["Focused on the human element.", "His charts managed WWI shipbuilding.", "Developed a 'task and bonus' wage system."] },
+        { name: "Henry Ford", years: "1913", era: "mass", title: "Assembly Line Revolutionary", contribution: "Implemented the first large-scale **moving assembly line** for the Model T, drastically reducing production time and making automobiles affordable for the masses.", quote: "Whether you think you can or you think you can't, you're right.", hoverFacts: ["Paid workers $5/day, double the average.", "Model T only came in black.", "Inspired by slaughterhouse operations."] },
+        { name: "Hugo Münsterberg", years: "1913", era: "scientific", title: "Founder of Industrial Psychology", contribution: "Pioneered **industrial psychology** by applying psychological principles to the workplace, including personnel selection, motivation, and creating the best possible man for the job.", quote: "The feeling of fitness for the work... must be the sources of idealistic inspiration for the conscientious worker.", hoverFacts: ["Pioneered forensic psychology.", "Developed tests for streetcar operators.", "Controversial in the U.S. during WWI."] },
+        { name: "A.K. Erlang", years: "1917", era: "scientific", title: "Queuing Theory Pioneer", contribution: "Developed mathematical models to analyze and predict waiting lines, or **queues**, which became fundamental for managing telecommunications and other service systems.", quote: "An equation for me has no meaning, unless it expresses a thought of God.", hoverFacts: ["The 'erlang' unit is named after him.", "His work is still used in call centers.", "Worked for the Copenhagen Telephone Company."] },
+        { name: "Walter Shewhart", years: "1924", era: "quality", title: "Father of Statistical Quality Control", contribution: "Invented **Statistical Process Control (SPC)** and the control chart, applying statistical methods to monitor and control production processes to ensure consistent quality.", quote: "The object of industry is to set up economic ways and means of satisfying human wants and in so doing to reduce everything to a routine.", hoverFacts: ["Developed the control chart at Bell Labs.", "W. Edwards Deming was his student.", "His work is the foundation of modern quality control."] },
+        { name: "Elton Mayo", years: "1932", era: "scientific", title: "Human Relations Advocate", contribution: "Concluded the **Hawthorne Studies**, which revealed that worker productivity is influenced more by social and psychological factors (like morale) than by physical work conditions.", quote: "The major experimental change is introduced when you change the human situation.", hoverFacts: ["The 'Hawthorne effect' is named after his studies.", "Studies originally tested lighting effects.", "Shifted focus from technical to social aspects."] },
+        { name: "George Dantzig", years: "1947", era: "modern", title: "Operations Research Pioneer", contribution: "Developed the **Simplex Algorithm** for linear programming, a powerful optimization technique used to find the best outcome in complex problems with many variables.", quote: "Linear programming is a revolutionary development... a general-purpose tool for making optimal decisions.", hoverFacts: ["Solved two unsolved problems as homework.", "Developed the simplex method for the U.S. Air Force.", "Fundamental to operations research."] },
+        { name: "H.B. Maynard", years: "1948", era: "scientific", title: "Methods-Time Measurement Developer", contribution: "Developed **Methods-Time Measurement (MTM)**, a system that analyzes work by assigning a standard time to basic human motions without using a stopwatch.", quote: "A method is a description of how to do a job. It should be so complete and so well presented that it can be readily understood by everyone.", hoverFacts: ["Popularized predetermined motion time systems.", "MTM became a global standard.", "Co-founded a major consulting firm."] },
+        { name: "Taiichi Ohno & Eiji Toyoda", years: "~1950", era: "quality", title: "Architects of the Toyota Production System", contribution: "Developed the **Toyota Production System (TPS)**, a comprehensive manufacturing philosophy focused on eliminating waste (Muda) and enabling continuous improvement (Kaizen).", quote: "Progress cannot be generated when we are satisfied with existing situations.", hoverFacts: ["Ohno created the 'Seven Wastes'.", "Inspired Lean methodology worldwide.", "Used a chalk circle to teach observation."] },
+        { name: "W. Edwards Deming", years: "1950s", era: "quality", title: "Total Quality Management Guru", contribution: "Championed statistical methods and the **Plan-Do-Check-Act (PDCA)** cycle, an iterative method for the continuous improvement of processes, products, and services.", quote: "If you can't describe what you are doing as a process, you don't know what you're doing.", hoverFacts: ["A hero in Japan, ignored in the U.S.", "Japan's top quality award is the Deming Prize.", "Famous for his '14 Points for Management'."] },
+        { name: "Joseph Juran", years: "1951", era: "quality", title: "Quality Management Authority", contribution: "Introduced the **'Juran Trilogy'** (Quality Planning, Control, and Improvement), a managerial framework that emphasized the human and financial aspects of quality.", quote: "Quality does not happen by accident; it has to be planned.", hoverFacts: ["Also key to Japan's post-war miracle.", "Applied the Pareto principle (80/20 rule).", "Emphasized the 'human dimension' of quality."] },
+        { name: "Shigeo Shingo", years: "1960s", era: "quality", title: "Lean Manufacturing Innovator", contribution: "Developed **Poka-Yoke** (mistake-proofing) to prevent human errors and **Single-Minute Exchange of Die (SMED)** to drastically reduce equipment setup times.", quote: "The most dangerous kind of waste is the waste we do not recognize.", hoverFacts: ["A consultant for Toyota.", "Poka-Yoke uses simple, clever devices.", "Cut a 4-hour die-change to 3 minutes."] },
+        { name: "Eliyahu M. Goldratt", years: "1984", era: "modern", title: "Theory of Constraints Author", contribution: "Introduced the **Theory of Constraints (TOC)** in his novel 'The Goal,' a management philosophy for identifying and managing the single most important limiting factor (bottleneck) in a system.", quote: "Tell me how you measure me, and I will tell you how I will behave.", hoverFacts: ["Was a physicist before a business guru.", "'The Goal' is a business school textbook.", "Used the Socratic method in teaching."] },
+        { name: "Bill Smith", years: "1986", era: "quality", title: "Creator of Six Sigma", contribution: "Developed the **Six Sigma** methodology at Motorola, a rigorous, data-driven approach for eliminating defects and improving quality to a level of 3.4 defects per million opportunities.", quote: "If you can control the process, you can control the outcome.", hoverFacts: ["Helped Motorola win a top quality award.", "Passed away before seeing its global impact.", "Six Sigma aims for near-perfect quality."] },
+        { name: "James Womack, et al.", years: "1990", era: "modern", title: "Lean Thinking Evangelist", contribution: "Coined the term **'Lean Manufacturing'** in their book 'The Machine That Changed the World,' which distilled the principles of the Toyota Production System for a global audience.", quote: "Lean thinking is lean because it provides a way to do more and more with less and less.", hoverFacts: ["His book brought 'Lean' to the masses.", "Based on a 5-year, $5M MIT study.", "Founded the Lean Enterprise Institute."] },
+        { name: "Michael Hammer & James Champy", years: "1993", era: "modern", title: "Reengineering Proponents", contribution: "Popularized **Business Process Reengineering (BPR)**, which advocated for the fundamental rethinking and radical redesign of core business processes to achieve dramatic improvements.", quote: "Reengineering is the fundamental rethinking and radical redesign of business processes to achieve dramatic improvements.", hoverFacts: ["Their book was a massive 90s bestseller.", "Argued for a 'clean slate' approach.", "Later criticized for justifying layoffs."] },
+        { name: "Hau L. Lee", years: "1997", era: "modern", title: "Supply Chain Innovator", contribution: "Analyzed the **Bullwhip Effect**, showing how small demand fluctuations amplify up the supply chain, and pioneered strategies for creating agile, adaptable, and aligned supply chains.", quote: "The best companies don't just believe in playing to win. They believe in playing to win-win.", hoverFacts: ["Professor at Stanford University.", "His work became critical after global disruptions.", "Coined the 'Triple-A Supply Chain' concept."] }
+    ];
+
+    function initializeTimeline() {
+        const timeline = document.getElementById('timeline');
+        timeline.innerHTML = ''; // Clear existing items
+        contributors.forEach((contributor, index) => {
+            const timelineItem = createTimelineItem(contributor);
+            timeline.appendChild(timelineItem);
+        });
+        animateOnScroll(); // Re-run animation check
+    }
+
+    function createTimelineItem(contributor) {
+        const item = document.createElement('div');
+        item.className = `timeline-item era-${contributor.era}`;
+        item.innerHTML = `
+            <div class="timeline-dot era-${contributor.era}"></div>
+            <div class="timeline-content">
+                <div class="person-name">${contributor.name}</div>
+                <div class="person-years">${contributor.years}</div>
+                <div class="person-title">${contributor.title}</div>
+                <div class="contribution-preview">${contributor.contribution.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>
+                
+                <!-- Hover Overlay -->
+                <div class="hover-overlay">
+                    <div class="hover-content">
+                        <h4><i class="fas fa-quote-left"></i> Famous Quote</h4>
+                        <div class="hover-quote">"${contributor.quote}"</div>
+                        
+                        <h4><i class="fas fa-lightbulb"></i> Quick Facts</h4>
+                        <ul class="hover-facts">
+                            ${contributor.hoverFacts.map(fact => `<li>${fact}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+        return item;
+    }
+
+    function animateOnScroll() {
+        const items = document.querySelectorAll('.timeline-item');
+        items.forEach(item => {
+            const rect = item.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.85) {
+                item.classList.add('show');
+            }
+        });
+    }
+
+    window.addEventListener('scroll', animateOnScroll);
+    window.addEventListener('load', () => {
+        initializeTimeline();
+        animateOnScroll();
+    });
+    </script>
+</body>
+</html>
